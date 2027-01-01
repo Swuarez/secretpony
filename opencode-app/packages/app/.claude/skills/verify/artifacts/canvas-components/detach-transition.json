@@ -1,0 +1,17 @@
+{
+  "feature": "canvas-components",
+  "entry": "Create component toolbar button -> component row -> Detach instance",
+  "beforeDetach": {
+    "selected": ["Rectangle"],
+    "designType": ["TypeINSTANCE"],
+    "componentList": [{ "name": "Rectangle", "instances": "1" }],
+    "detachButton": "Detach instance"
+  },
+  "afterDetach": {
+    "selected": ["Rectangle"],
+    "designType": ["TypeFRAME"],
+    "componentList": [{ "name": "Rectangle", "instances": "0" }],
+    "detachButton": null,
+    "save": "Saving…"
+  }
+}

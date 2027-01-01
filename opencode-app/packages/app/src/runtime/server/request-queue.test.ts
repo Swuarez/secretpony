@@ -159,6 +159,22 @@ describe("createRequestQueue", () => {
     expect(input.queue.inflight()).toBe(1)
   })
 
+  test("long-lived RPC calls bypass the queue and the header timeout", async () => {
+    const input = setup({ limit: 1, headersTimeoutMs: 10 })
+    void input.queue.fetch("http://server/api/session").catch(() => undefined)
+    const attach = input.queue.fetch("http://server/api/rpc/experimental.canvas/attach", { method: "POST" })
+    await input.settle()
+    expect(input.pending.map((item) => new URL(item.url).pathname)).toEqual([
+      "/api/session",
+      "/api/rpc/experimental.canvas/attach",
+    ])
+    expect(input.queue.inflight()).toBe(1)
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    expect(input.pending[1]?.signal.aborted).toBe(false)
+    input.pending[1]?.resolve()
+    await attach
+  })
+
   test("a queued request leaves without being sent as soon as its caller aborts, while every slot stays stuck", async () => {
     const input = setup({ limit: 1, stallMs: 5 })
     const controller = new AbortController()

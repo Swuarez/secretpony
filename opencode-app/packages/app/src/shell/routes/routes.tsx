@@ -12,6 +12,7 @@ import { SettingsSurfaceProvider } from "@/settings/surface"
 import Shell from "@/shell/shell"
 import { requireServerKey } from "./session"
 import { PluginAttachment } from "@/runtime/plugin/root"
+import { CanvasProvider } from "@/canvas/provider"
 
 export const File = lazy(() => import("@opencode/session-ui/file").then((module) => ({ default: module.File })))
 
@@ -20,6 +21,8 @@ const loadSessionRoute = () => Promise.all([import("@/session/route"), File.prel
 const DraftRoute = lazy(() => import("@/new-session/route").then((module) => ({ default: module.DraftRoute })))
 
 const SettingsScreen = lazy(() => import("@/settings/shell").then((module) => ({ default: module.SettingsScreen })))
+
+const CanvasScreen = lazy(() => import("@/canvas/route").then((module) => ({ default: module.CanvasScreen })))
 
 const ConnectServerScreen = lazy(() =>
   import("@/servers/connect/screen").then((module) => ({ default: module.ConnectServerScreen })),
@@ -42,6 +45,8 @@ export function preloadRoute(url: string) {
   if (pathname === "/new-session") return DraftRoute.preload().then(() => undefined)
 
   if (pathname === "/settings") return SettingsScreen.preload().then(() => undefined)
+
+  if (pathname === "/canvas") return CanvasScreen.preload().then(() => undefined)
 
   if (/^\/server\/[^/]+\/session\/[^/]+$/.test(pathname))
     return TargetSessionRouteContent.preload().then(() => undefined)
@@ -73,6 +78,7 @@ export function AppRoutes() {
         )}
       />
       <Route path="/new-session" component={DraftRoute} />
+      <Route path="/canvas" component={CanvasScreen} />
       {ComponentsLab && <Route path="/components" component={ComponentsLab} />}
     </Route>
   )
@@ -124,7 +130,9 @@ function AppLayout(props: ParentProps) {
       <LayoutProvider>
         <SettingsSurfaceProvider>
           <PluginAttachment>
-            <Shell>{props.children}</Shell>
+            <CanvasProvider>
+              <Shell>{props.children}</Shell>
+            </CanvasProvider>
           </PluginAttachment>
         </SettingsSurfaceProvider>
       </LayoutProvider>

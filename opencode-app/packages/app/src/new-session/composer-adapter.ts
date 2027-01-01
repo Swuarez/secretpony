@@ -4,6 +4,7 @@ import { Session } from "@opencode/schema/session"
 import { createMemo, createSignal, onCleanup, startTransition, untrack } from "solid-js"
 import type { ComposerSession, NewSessionComposerAdapter } from "@/composer/adapter"
 import { useComposerState } from "@/composer/persistence"
+import { useCanvas } from "@/canvas/provider"
 import { createComposerControls, createComposerModelSelection } from "@/composer/selection"
 import { createComposerProjectControls } from "./project/controller"
 import { useLanguage } from "@/runtime/i18n/language"
@@ -90,6 +91,7 @@ export function createNewSessionComposerAdapter(props: {
   const data = useData()
   const server = useServer()
   const serverSDK = useServerSDK()
+  const canvas = useCanvas()
   const tabs = useTabs()
   const language = useLanguage()
   const model = createComposerModelSelection({ agent: () => local.agent.current() })
@@ -236,6 +238,14 @@ export function createNewSessionComposerAdapter(props: {
                   { preserveDraft: true },
                 )
               })
+
+              if (canvas.enabled(server.key, props.root())) {
+                void canvas.activateSession({
+                  serverKey: server.key,
+                  directory: effect.directory,
+                  sessionID: effect.sessionID,
+                })
+              }
 
               settled.resolve({
                 cleanupReady,

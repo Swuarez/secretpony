@@ -63,6 +63,7 @@
         "@opencode/client": "workspace:*",
         "@opencode/gui-plugins": "workspace:*",
         "@opencode/plugin": "workspace:*",
+        "@opencode/plugin-canvas": "workspace:*",
         "@opencode/schema": "workspace:*",
         "@opencode/session-ui": "workspace:*",
         "@opencode/ui": "workspace:*",
@@ -229,6 +230,7 @@
         "@opencode/codemode": "workspace:*",
         "@opencode/plugin": "workspace:*",
         "@opencode/plugin-browser": "workspace:*",
+        "@opencode/plugin-canvas": "workspace:*",
         "@opencode/pty": "0.4.0",
         "@opencode/schema": "workspace:*",
         "@opencode/util": "workspace:*",
@@ -520,6 +522,21 @@
     },
     "packages/plugin-browser": {
       "name": "@opencode/plugin-browser",
+      "version": "2.2.5",
+      "dependencies": {
+        "@opencode/plugin": "workspace:*",
+        "@opencode/schema": "workspace:*",
+        "effect": "catalog:",
+      },
+      "devDependencies": {
+        "@tsconfig/bun": "catalog:",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "packages/plugin-canvas": {
+      "name": "@opencode/plugin-canvas",
       "version": "2.2.5",
       "dependencies": {
         "@opencode/plugin": "workspace:*",
@@ -1950,6 +1967,8 @@
     "@opencode/plugin": ["@opencode/plugin@workspace:packages/plugin"],
 
     "@opencode/plugin-browser": ["@opencode/plugin-browser@workspace:packages/plugin-browser"],
+
+    "@opencode/plugin-canvas": ["@opencode/plugin-canvas@workspace:packages/plugin-canvas"],
 
     "@opencode/plugin-figma": ["@opencode/plugin-figma@workspace:packages/plugins/figma"],
 

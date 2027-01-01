@@ -1,0 +1,37 @@
+{
+  "feature": "canvas-image-fills",
+  "entry": "Place image toolbar button -> Fill default -> Fit mode button",
+  "afterPlace": {
+    "layers": ["verify-fill"],
+    "selected": ["verify-fill"],
+    "typeRows": ["TypeRECTANGLE"],
+    "imageFillModes": [
+      { "mode": "Fill", "active": true },
+      { "mode": "Fit", "active": false },
+      { "mode": "Crop", "active": false },
+      { "mode": "Tile", "active": false }
+    ],
+    "notice": null
+  },
+  "afterFitClick": {
+    "imageFillModes": [
+      { "mode": "Fill", "active": false },
+      { "mode": "Fit", "active": true },
+      { "mode": "Crop", "active": false },
+      { "mode": "Tile", "active": false }
+    ],
+    "save": "Saving…"
+  },
+  "afterReload": {
+    "layers": ["verify-fill"],
+    "selected": ["verify-fill"],
+    "typeRows": ["TypeRECTANGLE"],
+    "imageFillModes": [
+      { "mode": "Fill", "active": false },
+      { "mode": "Fit", "active": true },
+      { "mode": "Crop", "active": false },
+      { "mode": "Tile", "active": false }
+    ],
+    "saveLabel": "Saved"
+  }
+}

@@ -43,6 +43,7 @@ import { TimelineSearchBar } from "./timeline/search-bar"
 import { createTimelineQuote, TimelineQuote } from "./timeline/quote"
 import { createTimelineQuoteHighlight } from "./timeline/quote-highlight"
 import { ActiveSessionComposerRegion, createActiveSessionRegion } from "./composer/region"
+import { CanvasMiniPreview } from "@/canvas/mini-preview"
 import { SessionIdentityHeader, SessionLocation } from "./session-identity-header"
 import { SessionHeaderDrag, windowDragEnabled } from "./header/drag-area"
 import { usePlatform } from "@/runtime/platform/platform"
@@ -426,6 +427,7 @@ function SessionScreenContent(props: {
             <Show when={messagesReady() && session.identity.params.id}>{timelineView()}</Show>
           </Match>
         </Switch>
+        <CanvasMiniPreview serverKey={server.key} directory={location.directory()} />
       </div>
 
       {/* The composer region overflows this zero-height row upward, over a timeline that scrolls on underneath it. It

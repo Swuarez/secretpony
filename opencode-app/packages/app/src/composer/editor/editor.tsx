@@ -90,6 +90,7 @@ export type ComposerEditorProps = {
   class?: string
   modelControl?: JSX.Element
   modelControlsVisible?: boolean
+  canvasControl?: JSX.Element
   attachKeybind?: string[]
   attachShortcut?: string
   alternateKeybind?: string[]
@@ -487,6 +488,7 @@ export function ComposerEditor(props: ComposerEditorProps) {
                   )}
                 </Show>
               </Show>
+              <Show when={props.canvasControl}>{props.canvasControl}</Show>
             </div>
           </div>
           <Show when={!touch()}>

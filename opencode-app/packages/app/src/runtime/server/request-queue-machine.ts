@@ -153,8 +153,9 @@ export function isRequestInflight(state: RequestQueueState, id: number) {
 export function classifyRequest(method: string, url: URL): RequestClassification {
   const pathname = url.pathname
 
-  // The event stream is long-lived; never count it against the request budget.
-  if (pathname === "/api/event") return bypass
+  // The event stream and long-lived RPC calls (such as the Canvas attachment) stay open with no response headers
+  // until the peer closes; never count them against the request budget or cut them off with the header timeout.
+  if (pathname === "/api/event" || pathname.startsWith("/api/rpc/")) return bypass
 
   const initialMessages =
     /^\/api\/session\/[^/]+\/message$/.test(pathname) &&

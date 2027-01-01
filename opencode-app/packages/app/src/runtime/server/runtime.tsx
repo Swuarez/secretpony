@@ -45,6 +45,7 @@ import { timelinePreset } from "@opencode/session-ui/timeline/detail"
 import type { SessionInfo } from "@opencode/client/promise"
 import { projectForSession } from "@/shell/layout/helpers"
 import { isProjectDirectory } from "@/workspaces/paths"
+import { onCanvasSessionPinned } from "@/canvas/retention"
 import type { Project } from "@/runtime/server/types"
 
 export const { use: useGlobal, provider: GlobalProvider } = createSimpleContext({
@@ -233,6 +234,8 @@ function createServerController(
 
   // Transcripts otherwise stay loaded for every session this window ever opened. Open tabs and the three most
   // recently viewed sessions keep theirs; any other session reloads its transcript when it is opened again.
+  const [canvasSession, setCanvasSession] = createSignal<string | undefined>(undefined)
+  onCleanup(onCanvasSessionPinned(setCanvasSession))
   createSessionRetention({
     session: data.session,
     current: () => {
@@ -241,14 +244,20 @@ function createServerController(
       return route.type === "session" && route.server === connKey ? route.sessionId : undefined
     },
     // Until the stored tabs load, keep every transcript so startup never evicts a tab's session.
-    keep: () =>
-      tabs.ready()
-        ? tabs.store.flatMap((tab) =>
-            tab.type === "session" && tab.server === connKey
-              ? [tab.sessionId, ...(tab.routeSessionId ? [tab.routeSessionId] : [])]
-              : [],
-          )
-        : data.session.list().map((session) => session.id),
+    keep: () => {
+      const canvas = canvasSession()
+      const pinned = canvas ? [canvas] : []
+      return tabs.ready()
+        ? [
+            ...pinned,
+            ...tabs.store.flatMap((tab) =>
+              tab.type === "session" && tab.server === connKey
+                ? [tab.sessionId, ...(tab.routeSessionId ? [tab.routeSessionId] : [])]
+                : [],
+            ),
+          ]
+        : [...pinned, ...data.session.list().map((session) => session.id)]
+    },
     limit: 3,
   })
 

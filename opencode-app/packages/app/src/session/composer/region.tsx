@@ -7,6 +7,8 @@ import { makeEventListener } from "@solid-primitives/event-listener"
 import { useNavigate } from "@solidjs/router"
 import { createEffect, createMemo, on, onCleanup, onMount, Show, type Accessor } from "solid-js"
 import { Composer } from "@/composer/composer"
+import { CanvasComposerControl } from "@/canvas/composer-chip"
+import { useCanvas } from "@/canvas/provider"
 import { VoiceComposer } from "@/voice/composer"
 import { useComposerState } from "@/composer/persistence"
 import { createComposerControls } from "@/composer/selection"
@@ -429,8 +431,21 @@ export function ActiveSessionComposerRegion(props: {
   const location = useWorkspaceLocation()
   const data = useData()
   const server = useServerSDK()
+  const sessionServer = useServer()
+  const canvas = useCanvas()
   const language = useLanguage()
   const openRoute = useOpenSessionRoute()
+
+  const sessionID = () => props.session.identity.params.id
+  const sessionDirectory = () => location().directory
+
+  createEffect(() => {
+    const id = sessionID()
+    const directory = sessionDirectory()
+    if (!id || !directory) return
+    if (!canvas.enabled(sessionServer.key, directory)) return
+    void canvas.activateSession({ serverKey: sessionServer.key, directory, sessionID: id })
+  })
 
   // Only the server's LocationNotFoundError for the session's own Location replaces the composer.
   // A refetched session info (on reconnect) must not remount the keyed view and close its open menu.
@@ -621,6 +636,13 @@ export function ActiveSessionComposerRegion(props: {
                   borderUnderlay
                   readOnly={props.model.queue.undoing()}
                   suggestionBoundary={props.suggestionBoundary}
+                  canvasControl={
+                    <CanvasComposerControl
+                      serverKey={sessionServer.key}
+                      directory={sessionDirectory()}
+                      sessionID={sessionID()}
+                    />
+                  }
                 />
               </VoiceComposer>
             </div>

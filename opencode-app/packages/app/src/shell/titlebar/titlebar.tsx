@@ -1,6 +1,6 @@
 import { createEffect, createMemo, createSignal, Match, on, onCleanup, Show, Switch, untrack } from "solid-js"
 import { Portal } from "solid-js/web"
-import { useLocation } from "@solidjs/router"
+import { useLocation, useNavigate } from "@solidjs/router"
 import { uuid } from "@opencode/util/uuid"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { IconButton } from "@opencode/ui/icon-button"
@@ -36,6 +36,16 @@ import { RecentlyClosedTabsMenu } from "./recently-closed-tabs-menu"
 import { useSettingsDialog } from "@/settings/command"
 import { TitlebarItems, useTitlebarItems } from "@/runtime/plugin/titlebar-items"
 import { createRouteTabSync } from "./route-sync"
+import { useCanvasOptional } from "@/canvas/provider"
+
+function CanvasDirtyDot() {
+  const canvas = useCanvasOptional()
+  return (
+    <Show when={canvas?.controller.ui.status?.dirty}>
+      <span class="size-1.5 shrink-0 rounded-full bg-v2-text-text-accent" aria-hidden="true" />
+    </Show>
+  )
+}
 import {
   INITIAL_MOBILE_TABS_STATE,
   selectMobileTabsOpen,
@@ -77,6 +87,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
   const openSettings = useSettingsDialog()
   const dialog = useDialog()
   const location = useLocation()
+  const navigate = useNavigate()
   const mobile = createMediaQuery("(max-width: 767px)")
   const bottom = createMemo(() => mobile() && settings.general.mobileTitlebarPosition() === "bottom")
   const mobileTop = createMemo(() => platform.platform === "web" && mobile() && !bottom())
@@ -276,6 +287,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                 case "settings":
                 case "connect":
                 case "components":
+                case "canvas":
                 case "home": {
                   const selection = layout.home.selection()
 
@@ -369,6 +381,49 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                   <div class="ms-auto hidden shrink-0 group-hover:block group-focus-visible:block" aria-hidden="true">
                     <Keybind keys={command.keybindParts("home.toggle")} variant="neutral" dir="ltr" />
                   </div>
+                </button>
+              </Show>
+            )
+
+            const openCanvas = () => navigate("/canvas")
+
+            const canvasButton = (vertical = false) => (
+              <Show
+                when={vertical}
+                fallback={
+                  <Tooltip placement="bottom" value={language.t("canvas.title")} class="shrink-0">
+                    <span class="relative flex shrink-0">
+                      <IconButton
+                        type="button"
+                        variant="ghost-muted"
+                        size="large"
+                        class="!w-9 shrink-0"
+                        icon={<Icon name="outline-browser-annotate" />}
+                        state={layout.route().type === "canvas" ? "pressed" : undefined}
+                        onClick={openCanvas}
+                        aria-label={language.t("canvas.title")}
+                        aria-pressed={layout.route().type === "canvas"}
+                      />
+                      <span class="pointer-events-none absolute end-0.5 top-0.5">
+                        <CanvasDirtyDot />
+                      </span>
+                    </span>
+                  </Tooltip>
+                }
+              >
+                <button
+                  type="button"
+                  data-titlebar-tab-action
+                  data-action="vertical-tabs-canvas"
+                  data-state={layout.route().type === "canvas" ? "pressed" : undefined}
+                  class="group flex h-7 w-full shrink-0 items-center gap-2 rounded-[6px] px-2 text-[13px] leading-4 text-v2-text-text-faint hover:text-v2-text-text-base data-[state=pressed]:text-v2-text-text-base"
+                  onClick={openCanvas}
+                  aria-label={language.t("canvas.title")}
+                  aria-pressed={layout.route().type === "canvas"}
+                >
+                  <Icon name="outline-browser-annotate" class="shrink-0" />
+                  <span class="min-w-0 flex-1 truncate">{language.t("canvas.title")}</span>
+                  <CanvasDirtyDot />
                 </button>
               </Show>
             )
@@ -574,6 +629,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                 <Show when={!mobile() && !props.verticalTabs}>
                   <div class="flex shrink-0 items-center gap-0.5">
                     {homeButton()}
+                    {canvasButton()}
                     {searchButton()}
                   </div>
                 </Show>
@@ -676,6 +732,20 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                             >
                               <Icon name="grid-plus" />
                               {language.t("home.title")}
+                            </button>
+                            <button
+                              type="button"
+                              data-action="mobile-tabs-canvas"
+                              data-state={layout.route().type === "canvas" ? "pressed" : undefined}
+                              aria-current={layout.route().type === "canvas" ? "page" : undefined}
+                              class="flex h-7 w-full items-center gap-2 rounded-[6px] px-2 text-[13px] leading-4 text-v2-text-text-faint data-[state=pressed]:text-v2-text-text-base focus-visible:outline-none"
+                              onClick={() => {
+                                openCanvas()
+                                closeMobileTabs()
+                              }}
+                            >
+                              <Icon name="outline-browser-annotate" />
+                              {language.t("canvas.title")}
                             </button>
                             <div class="flex items-center gap-1">
                               <button
@@ -780,6 +850,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                             </Show>
                             <div class="flex w-full shrink-0 flex-col gap-[3px]">
                               <Show when={!homeInSidebarHeader()}>{homeButton(true)}</Show>
+                              {canvasButton(true)}
                               {searchButton(true)}
                               <RecentlyClosedTabsMenu
                                 vertical
